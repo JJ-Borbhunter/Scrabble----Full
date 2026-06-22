@@ -12,8 +12,13 @@ var boardstate   = {
     hand: null,
     mult: 1,
     add: 0,
-    lastX: null
+    lastX: null,
+    lastY: null,
+    dir: null
 };
+
+const X_DIR = 0;
+const Y_DIR = 1;
 
 // scores for 4 players. Only P1 is used at the moment.
 var scores = [0, 0, 0, 0];
@@ -22,7 +27,7 @@ var scores = [0, 0, 0, 0];
 var current_player = 0;
 
 // saved empty board state
-var rowHTML;
+var boardHTML;
 
 // Equiv. of a MAIN function
 $(document).ready(async function() {
@@ -98,7 +103,7 @@ async function setup() {
     });
 
     // save the chosen row's empty form
-    rowHTML = $("#board-row-7").html();
+    boardHTML = $("#board").html();
 
     // load the letter JSON and wait to avoid desync
     letterTable = await loadJSON("data/pieces.json");
@@ -199,7 +204,9 @@ function captureBoardState(index) {
         hand: $(`#hand-${index}`).html(),
         mult: 1,
         add: 0,
-        lastX: null
+        lastX: null,
+        lastY: null,
+        dir:    null
     };
 }
 
@@ -210,6 +217,8 @@ function restoreBoardState(index) {
     boardstate.mult = 1;
     boardstate.add = 0;
     boardstate.lastX = null;
+    boardstate.lastY = null;
+    boardstate.dir = null;
     $("#score-container").html(String(scores[0]));
 }
 
@@ -235,18 +244,44 @@ function attemptPlace(x, y) {
 
     // get the x coordinate index from the board
     x = getBoardX(el);
+    y = getBoardY(el)
 
     // if there is no previous placed tile set the x index of this tile to 
     // the minimum and maximum placed
-    if(boardstate.lastX == null) {
+    if(boardstate.lastX == null && boardstate.lastY == null) {
         boardstate.lastX = [x, x];
+        boardstate.lastY = [y, y];
+    } else {
+        if(boardstate.dir == null) {
+            var x_eq = false;
+            var y_eq = false;
+
+            if( Math.abs(x - boardstate.lastX[0]) == 1 &&
+                Math.abs(y - boardstate.lastY[0]) == 0) {
+                boardstate.dir = X_DIR;
+            } else if( Math.abs(y - boardstate.lastY[0]) == 1 &&
+                Math.abs(x - boardstate.lastX[0]) == 0) {
+                boardstate.dir = Y_DIR;
+            } else {
+                return;
+            }
+        }
     }
 
     // Check to see if the tile is being place within 1 
     // square of the range of the minimum and maximum.
     // This check passes on the null case above.
-    if(x < (boardstate.lastX[0] - 1)) return;
-    if(x > (boardstate.lastX[1] + 1)) return;
+    if(boardstate.dir == X_DIR) {
+        if(x < (boardstate.lastX[0] - 1)) return;
+        if(x > (boardstate.lastX[1] + 1)) return;
+        if(y != boardstate.lastY[0]) return;
+    }
+
+    if(boardstate.dir == Y_DIR) {
+        if(y < (boardstate.lastY[0] - 1)) return;
+        if(y > (boardstate.lastY[1] + 1)) return;
+        if(x != boardstate.lastX[0]) return;
+    }
 
     // get the letter class, letter and value for later.
     const letterClass = getLetterClass(drag_backup);
@@ -288,6 +323,9 @@ function attemptPlace(x, y) {
     // Update the minimum and maximum x values played this turn
     if(x < boardstate.lastX[0]) boardstate.lastX[0] = x;
     if(x > boardstate.lastX[1]) boardstate.lastX[1] = x;
+    
+    if(y < boardstate.lastY[0]) boardstate.lastY[0] = y;
+    if(y > boardstate.lastY[1]) boardstate.lastY[1] = y;
 
     // Update the score display real time
     $("#score-container").html(String(
@@ -314,7 +352,7 @@ function submitWord(index) {
     $("#score-container").html(String(scores[index]));
 
     drawUp(index);
-    $("#board-row-7").html(rowHTML);
+    $("#board").html(boardHTML);
     captureBoardState(index);
 }
 
@@ -322,4 +360,10 @@ function submitWord(index) {
 function getBoardX(sq) {
     const parts = sq.id.split("-");
     return Number(parts[2]);
+}
+
+// grab the y index from the ID of the board square. 
+function getBoardY(sq) {
+    const parts = sq.id.split("-");
+    return Number(parts[3]);
 }

@@ -56,25 +56,16 @@ body {
     -1px -1px 4px #a67c52;
 }
 
-/* hide all rows, since this assignment only needed one */
-#board tr {
-    display: none;
-}
-
-/* show one row for the assignment */
-#board-row-7 {
-    display: block !important;
-}
 
 /* each square of the board has a 3d box shadow in a light wood color */
 #board td {
     box-shadow:
     2px 2px 4px #7a5a38,
     -1px -1px 4px #a67c52;
-    /* width: 32px;
-    height: 32px; */
-    width: 48px;
-    height: 48px;
+    width: 32px;
+    height: 32px;
+    /* width: 48px;
+    height: 48px; */
     padding: 0;
     margin: 0;
     box-sizing: border-box;
@@ -87,40 +78,40 @@ This file is 1x6 so the texture size is 1x a cell's width by
 */
 .board-square {
     background-image: url("../img/TDTile-Black-64x64.png");
-    /* background-size: 192px 32px; */
-    background-size: 288px 48px;
+    background-size: 192px 32px;
+    /* background-size: 288px 48px; */
     background-repeat: no-repeat;
     background-position: 0 0;
 }
 
 /* double letter score at +48 to the right so move 48 to the left */
 .board-dls {
-    /* background-position: -32px 0; */
-    background-position: -48px 0;
+    background-position: -32px 0;
+    /* background-position: -48px 0; */
 }
 
 /* double word score at +96 to the right so move 96 to the left */
 .board-dws {
-    /* background-position: -64px 0; */
-    background-position: -96px 0;
+    background-position: -64px 0;
+    /* background-position: -96px 0; */
 }
 
 /* tripple letter score at +144 to the right so move 144 to the left */
 .board-tls {
-    /* background-position: -96px 0; */
-    background-position: -144px 0;
+    background-position: -96px 0;
+    /* background-position: -144px 0; */
 }
 
 /* tripple word score at +192 to the right so move 192 to the left */
 .board-tws {
-    /* background-position: -128px 0; */
-    background-position: -192px 0;
+    background-position: -128px 0;
+    /* background-position: -192px 0; */
 }
 
 /* the star is the last texture at 240 to the right */
 .board-star {
-    /* background-position: -160px 0; */
-    background-position: -240px 0;
+    background-position: -160px 0;
+    /* background-position: -240px 0; */
 }
 
 /* 
