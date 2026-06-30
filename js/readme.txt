@@ -12,6 +12,8 @@ Tiles are dealt with the proper distribution as per the original scrabble game.
 The supply is also depleted as the tiles are drawn, and eventually the "bag" 
 will run out. 
 
+The words placed are also checked against a dictionary, present as dictionary.json in the
+data folder. If not preset the board will reset and tell the user so. 
 
 Board-square spritesheet by Screaming Brain Studios:    https://opengameart.org/content/2d-word-game-pack
 Wood grain in background created by Teh_Bucket:         https://opengameart.org/content/wood-grain-tileable
