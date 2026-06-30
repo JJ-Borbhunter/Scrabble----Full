@@ -1,3 +1,13 @@
+/* 
+File: scrab.css
+GUI Assignment: Scrabble -- Full version  (extra credit)
+James Bord, UMass Lowell Computer Science, james_bord@student.uml.edu
+Copyright (c) 2026 by Bord. All rights reserved. May be freely copied or
+excerpted for educational purposes with credit to the author.
+updated by JB on June 29, 2026 
+*/
+
+
 
 /* Body section centers content and has a free wood texture as its backdrop */
 body {
@@ -246,4 +256,25 @@ the score box but still have the reset button to the left.
 #reset-game {
     grid-column: 1;
     margin: auto;
+}
+
+/* 
+Error holder for the "not a word" error on the 
+dictionary section of the extra credit. 
+
+Sized and placed for the top-right of the screen, 
+since there was nothing else there.
+*/
+#not-a-word {
+    width: 150px;
+    height: auto;
+    font-size: 1em;
+    font-weight: bold;
+    color: red;
+    margin: auto 30px auto auto;
+    text-align: center;
+    text-shadow: 0 1px 0 black;
+    grid-column: 3;
+
+    display: none;
 }

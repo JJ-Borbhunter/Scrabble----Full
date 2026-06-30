@@ -1,7 +1,16 @@
+/*
+File: scrab.js
+GUI Assignment: Scrabble -- Full version  (extra credit)
+James Bord, UMass Lowell Computer Science, james_bord@student.uml.edu
+Copyright (c) 2026 by Bord. All rights reserved. May be freely copied or
+excerpted for educational purposes with credit to the author.
+updated by JB on June 29, 2026
+*/
 
 // Global variables, since JS doesn't give you statics
-// JSON letter table
+// JSON letter table and dictionary
 var letterTable;
+var dictionary;
 
 // element being dragged by the mouse
 var dragged = null;
@@ -14,7 +23,8 @@ var boardstate   = {
     add: 0,
     lastX: null,
     lastY: null,
-    dir: null
+    dir: null,
+    word: ""
 };
 
 const X_DIR = 0;
@@ -33,6 +43,11 @@ var boardHTML;
 $(document).ready(async function() {
     // call the setup function 
     setup();
+
+    // load the dictionary, only before the first game.
+    // it's 21MB and never edited.
+    // we don't need to load that every reset. 
+    dictionary = await loadJSON("data/dictionary.json");
 
     // EVENT HANDLERS
 
@@ -202,7 +217,8 @@ function captureBoardState(index) {
         add: 0,
         lastX: null,
         lastY: null,
-        dir:    null
+        dir:    null,
+        word: ""
     };
 }
 
@@ -215,11 +231,17 @@ function restoreBoardState(index) {
     boardstate.lastX = null;
     boardstate.lastY = null;
     boardstate.dir = null;
+    boardstate.word = "";
     $("#score-container").html(String(scores[0]));
 }
 
 // attempt to place a tile to the board. this is probably the primary gameplay function
 function attemptPlace(x, y) {
+
+    // hide the error. This will hide it after a false word is played but 
+    // the user continued to interact. 
+    $("#not-a-word").hide();
+
     // backup dragged, because i'm too lazy to remember to delete it at every return from this function
     var drag_backup = dragged;
 
@@ -247,6 +269,10 @@ function attemptPlace(x, y) {
     if(boardstate.lastX == null && boardstate.lastY == null) {
         boardstate.lastX = [x, x];
         boardstate.lastY = [y, y];
+
+        // yeah i just didn't copy the def of letter up higher.
+        // this works. it's fine.
+        boardstate.word = getLetter(drag_backup);
     } else {
         if(boardstate.dir == null) {
             var x_eq = false;
@@ -296,12 +322,12 @@ function attemptPlace(x, y) {
 
     // if the letter is doubled add the value an additional time
     if($(el).hasClass("board-dls")) {
-        boardstate.add += value
+        boardstate.add += value;
     }
 
     // if the letter it tripled add the value two additional times
     if($(el).hasClass("board-tls")) {
-        boardstate.add += 2 * value
+        boardstate.add += 2 * value;
     }
 
     // add the value of the letter as per normal. 
@@ -317,16 +343,30 @@ function attemptPlace(x, y) {
     $(drag_backup).addClass("hand-none");
 
     // Update the minimum and maximum x values played this turn
-    if(x < boardstate.lastX[0]) boardstate.lastX[0] = x;
-    if(x > boardstate.lastX[1]) boardstate.lastX[1] = x;
+    // also the word played now
+    if(x < boardstate.lastX[0]) { 
+        boardstate.lastX[0] = x; 
+        boardstate.word = letter + boardstate.word;
+    }
+    if(x > boardstate.lastX[1]) {
+        boardstate.lastX[1] = x;
+        boardstate.word = boardstate.word + letter;
+    }
     
-    if(y < boardstate.lastY[0]) boardstate.lastY[0] = y;
-    if(y > boardstate.lastY[1]) boardstate.lastY[1] = y;
+    if(y < boardstate.lastY[0]) {
+        boardstate.lastY[0] = y;
+        boardstate.word = letter + boardstate.word;
+    }
+    if(y > boardstate.lastY[1]) {
+        boardstate.lastY[1] = y;
+        boardstate.word = boardstate.word + letter;
+    }
 
     // Update the score display real time
     $("#score-container").html(String(
         scores[0] + (boardstate.add * boardstate.mult)
     ));
+    console.log(typeof dictionary[boardstate.word])
 }
 
 // lookup the score value of a letter form the JSON table
@@ -342,6 +382,26 @@ function getLetterValue(chr) {
 
 // update the score, update the score display, draw back to 7 tiles, catpure the board state, empty the board
 function submitWord(index) {
+
+    boardstate.word = boardstate.word.toLowerCase();
+    var invalid = ((typeof dictionary[boardstate.word]) != "string");
+
+    // The dictionary file containes every letter as a valid word.
+    // In english only a and i are valid one-letter words. The scrabble
+    // rules follow this. 
+    const validOneLetters = ["a", "i"];
+    if ((boardstate.word.length < 2) && !validOneLetters.includes(boardstate.word)) {
+        invalid = true;
+    }
+
+    // on an invalid word reset the board and show the error message until
+    // the user places a new tile. 
+    if(invalid) {
+        restoreBoardState(0);
+        $("#not-a-word").show();
+        return;
+    }
+
     scores[index] += (
         boardstate.add * boardstate.mult
     );
